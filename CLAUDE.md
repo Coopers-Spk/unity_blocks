@@ -9,10 +9,14 @@ Android/ARCore first; Meta Quest 3 via OpenXR later.
 - Unity 6.3 LTS (6000.3.x), URP. Never suggest Built-in Render Pipeline.
 - AR Foundation, ARCore XR Plugin, and OpenXR Meta plugin MUST always share the
   same major.minor version (currently 6.3.x). Never mix.
-- AR Foundation 6 has NO ARInputManager component. It was removed. Camera pose
-  comes from TrackedPoseDriver (Input System) on the Main Camera. Ignore any
-  tutorial pattern from AR Foundation 4 or 5.
-- Target: ARM64 only, IL2CPP, min API 24.
+- AR Foundation 6.6.1 (this project's version): the "AR Session" menu item DOES attach
+  an ARInputManager component to the AR Session GameObject — confirmed live via
+  reflection, not obsolete. An earlier draft of this doc claimed AR Foundation 6 removed
+  it entirely; that was wrong for this version. Leave it as Unity's own scaffolding
+  creates it. Camera pose still comes from TrackedPoseDriver (Input System) on the Main
+  Camera; ignore tutorial patterns from AR Foundation 4 or 5 regardless.
+- Target: ARM64 only, IL2CPP, min API 25 (24 is obsolete in this Unity 6.3 LTS Android
+  module's SDK; PlayerSettings clamps it automatically).
 - Never use localStorage-style persistence patterns; anchors are the source of truth
   for spatial state.
 
