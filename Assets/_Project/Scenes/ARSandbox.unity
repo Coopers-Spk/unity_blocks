@@ -458,6 +458,8 @@ GameObject:
   - component: {fileID: 1784201254}
   - component: {fileID: 1784201253}
   - component: {fileID: 1784201252}
+  - component: {fileID: 1784201258}
+  - component: {fileID: 1784201257}
   m_Layer: 0
   m_Name: XR Origin
   m_TagString: Untagged
@@ -547,6 +549,35 @@ Transform:
   - {fileID: 1684000088}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1784201257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784201251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44d67a8ceb9ea9b49ac4d0e06989ac0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ARStatusHud
+  m_PlaneManager: {fileID: 1784201254}
+  m_AnchorManager: {fileID: 1784201252}
+--- !u!114 &1784201258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784201251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea503d992bc4a0341a89c17e2407236c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TapToPlaceAnchoredCube
+  m_CubePrefab: {fileID: 3331961332478954470, guid: ac65112fa2f7e8549a464c972f03ecee, type: 3}
+  m_HorizontalUpOnly: 1
+  m_CubeHalfHeight: 0.025
 --- !u!1001 &6600713679545474197
 PrefabInstance:
   m_ObjectHideFlags: 0
