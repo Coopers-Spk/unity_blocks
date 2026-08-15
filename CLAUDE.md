@@ -1,9 +1,18 @@
 # DuploMR — Agent Context
 
 ## What this is
-A mixed-reality Duplo build guide. Users see a highlighted physical brick and a
-ghosted target position on a green Duplo baseplate, stepping through a pattern.
-Android/ARCore first; Meta Quest 3 via OpenXR later.
+An interactive mixed-reality Duplo **sandbox**. You anchor a virtual green baseplate to a
+real surface and build with virtual bricks on it — placing, stacking, rotating and
+deleting them. Android/ARCore first; Meta Quest 3 via OpenXR later.
+
+**Direction change, 2026-08-15 — read this before the older docs.** This began as a build
+*guide* (ghosted targets showing where to place REAL bricks, stepping through a pattern).
+The owner deliberately changed it to a sandbox. `docs/00-original-phase1-guide.md` and both
+specs in `docs/` still describe the guide; treat their **data-model** decisions as
+authoritative and their **product framing** as superseded. The Phase 2 data model carried
+over intact and is if anything a better fit for a sandbox.
+
+See `HANDOFF.md` for current state, how to run it, and what to do next.
 
 ## Hard constraints
 - Unity 6.3 LTS (6000.3.x), URP. Never suggest Built-in Render Pipeline.
@@ -29,8 +38,27 @@ Always work in metres in Unity. Never hard-code centimetres.
 ## Code conventions
 - Serialized private fields prefixed `m_`, `[SerializeField]`.
 - Prefabs `P_Name`, materials `M_Name`, scenes PascalCase.
-- Runtime scripts in Assets/_Project/Scripts/Runtime, editor tooling in .../Editor.
+- ScriptableObjects: brick shapes `BD_2x4`, palettes `PAL_Name`, patterns `PAT_Name`.
+- Runtime scripts in Assets/_Project/Scripts/Runtime, editor tooling in .../Editor,
+  EditMode tests in .../Tests/EditMode.
 - Prefer composition over inheritance. No singletons except the session controller.
+- Assembly definitions: `DuploMR.Runtime`, `DuploMR.Editor`, `DuploMR.Tests.EditMode`.
+  Runtime code MUST stay inside an asmdef — asmdefs cannot reference the predefined
+  Assembly-CSharp, so anything that lands there becomes permanently untestable.
+
+## Data model invariants (breaking these fails silently, not loudly)
+- `PatternGeometry` is the ONLY place lattice<->metres conversion happens, in both
+  directions. The preview and the AR sandbox both call it. A second implementation would
+  drift, and the difference would surface only in AR, where it is hardest to attribute.
+- A placement's `(X, Z)` is its MINIMUM corner, never its centre. A 90-degree rotation
+  swaps width and depth while holding that corner fixed.
+- Grid maths uses the 16 mm PITCH; only mesh scale uses the BODY size (`n x pitch - 0.2mm`).
+  Clearance is charged once per part, never per stud, and deliberately does NOT appear in
+  the centre calculation — the two half-clearances cancel exactly.
+- Support means AT LEAST ONE stud beneath the footprint, so overhangs are legal.
+- Overlap requires BOTH a footprint and a layer-range intersection, so stacked bricks
+  sharing a footprint do not collide.
+- Run `DuploMR.Tests.EditMode` (103 tests, under 2 s) after any change under `Pattern/`.
 
 ## Workflow rules
 - Do not modify the scene while the Editor is in Play mode.

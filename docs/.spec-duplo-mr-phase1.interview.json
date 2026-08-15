@@ -1,0 +1,72 @@
+{
+  "specName": "duplo-mr-phase1",
+  "timestamp": "2026-08-14T00:00:00Z",
+  "status": "executing",
+  "executionStatus": {
+    "lastUpdated": "2026-08-15T00:00:00Z",
+    "projectRoot": "C:\\dev\\duplo-mr\\My project",
+    "latestCommit": "c8dd354",
+    "tasksComplete": [1,2,3,4,5,6,7,8,9,10,11,12,13],
+    "taskInProgress": 14,
+    "taskInProgressNote": "XR Simulation rendering pipeline fixed and verified (SessionTracking reached, simulated room renders correctly). NOT yet confirmed: user navigating to a floor and tapping to spawn the cube (plane detection + tap-to-place end-to-end). Session ended before response received.",
+    "tasksRemaining": [15,16,17],
+    "note": "See 'Current Status (Handoff)' section at the top of spec-duplo-mr-phase1.md for full detail. In-session TaskCreate/TaskUpdate tracker does not persist across sessions."
+  },
+  "capturedAtCommit": null,
+  "sourceIssue": null,
+  "previewUrl": null,
+  "coverageMap": {
+    "Unity Version & Render Pipeline": "done",
+    "Project Location": "done",
+    "MCP Bridge Target": "done",
+    "Device Readiness": "done",
+    "Git/Repo Setup": "done",
+    "App Identity": "done-placeholder",
+    "AR Samples/Plane Visual": "done",
+    "Automation Scope": "done",
+    "Player Settings Automation Mode": "done"
+  },
+  "baseline": {
+    "derivedFrom": "Explore agent filesystem scan of C:\\Users\\bvock\\OneDrive\\Desktop\\Coding\\unity",
+    "capturedAtCommit": null,
+    "claims": [
+      { "area": "Unity Version & Render Pipeline", "claim": "Only Unity 6000.5.8f1 installed via Hub; no 6.3 LTS present" },
+      { "area": "Unity Version & Render Pipeline", "claim": "Project uses Built-in render pipeline, not URP; not created from Universal 3D template" },
+      { "area": "AR Samples/Plane Visual", "claim": "Packages/manifest.json has only com.coplaydev.unity-mcp (#main, resolved v10.1.2) and Unity built-in modules; no AR Foundation/ARCore/Input System/URP" },
+      { "area": "MCP Bridge Target", "claim": "MCP for Unity client registration churned: HTTP->Claude Code, then unregistered, then Claude Desktop over stdio; live connection to current session unconfirmed" },
+      { "area": "Execution Plan", "claim": "Assets/ folder completely empty; no scenes, scripts, prefabs, or folder structure" },
+      { "area": "App Identity", "claim": "Player Settings are defaults: no package name, scripting backend unset (Mono default), legacy Input Manager, no explicit Graphics API list; ARM64-only already set; min SDK 26" },
+      { "area": "Git/Repo Setup", "claim": "No .git directory, no .gitignore/.gitattributes, no CLAUDE.md anywhere in tree" },
+      { "area": "Execution Plan", "claim": "No Builds/ folder, no .apk files anywhere" }
+    ]
+  },
+  "qaLog": [
+    { "area": "Unity Version & Render Pipeline", "question": "Installed Editor is a Tech Stream release, not 6.3 LTS, and Built-in RP not URP -- how to resolve?", "answer": "Install 6.3 LTS fresh, redo project (recommended)" },
+    { "area": "Project Location", "question": "Where should the fresh project live, given OneDrive sync risk?", "answer": "Move to C:\\dev\\duplo-mr (recommended)" },
+    { "area": "MCP Bridge Target", "question": "What should the fresh MCP bridge install target, given prior registration churn?", "answer": "CoplayDev, pinned to a release tag, targeting Claude Code (recommended)" },
+    { "area": "Device Readiness", "question": "What's the state of the physical ARCore phone setup?", "answer": "Phone is already set up and ready" },
+    { "area": "Git/Repo Setup", "question": "Should git be set up this session, and is there a remote?", "answer": "Local git repo only, no remote yet" },
+    { "area": "App Identity", "question": "What package/product/company name should Player Settings use?", "answer": "Deferred by user (free text: \"Haven't set it up yet, will do so as you develop game\") -- placeholder com.duplomr.dev / DuploMR adopted" },
+    { "area": "AR Samples/Plane Visual", "question": "Use the real AR Feathered Plane sample prefab, or an MCP-built placeholder?", "answer": "Use the MCP-built placeholder (recommended for now)" },
+    { "area": "Automation Scope", "question": "How aggressive should MCP automation be beyond the guide's marked steps?", "answer": "Try MCP first even on guide-marked-manual steps when confident; verify by reading back; fall back to user on failure/uncertainty (user free text)" },
+    { "area": "Player Settings Automation Mode", "question": "Red-team follow-up: narrow automation mode specifically for Player Settings/XR Plug-in Management?", "answer": "Propose values, get quick yes/no, then apply via MCP (recommended)" },
+    { "area": "Red Team Adoption", "question": "Adopt remaining red-team findings as standing execution rules?", "answer": "Adopt most, but let me flag exceptions -> user follow-up: \"Just proceed\" (interpreted as adopt all, no specific exceptions raised)" }
+  ],
+  "driftLedger": [],
+  "feedbackRounds": [],
+  "redTeamStatus": "completed",
+  "redTeamFindings": [
+    { "dimension": "Failure Modes", "severity": "critical", "title": "AR Foundation/ARCore version parity not guaranteed by version choice alone", "resolution": "adopted-as-standing-rule (D10a)" },
+    { "dimension": "Failure Modes", "severity": "critical", "title": "No live round-trip verification of MCP bridge before trusting it", "resolution": "adopted-as-standing-rule (D10b)" },
+    { "dimension": "Failure Modes", "severity": "major", "title": "Phone readiness unverified, no early gate", "resolution": "adopted-as-standing-rule (D10c)" },
+    { "dimension": "Scaling Cliffs", "severity": "major", "title": "Read-back verification may not catch IL2CPP build-time failures", "resolution": "resolved via D9 (propose-then-apply for Player Settings)" },
+    { "dimension": "Contradictory Decisions", "severity": "critical", "title": "D8 contradicts guide's rationale for manual Player Settings", "resolution": "resolved via D9" },
+    { "dimension": "Contradictory Decisions", "severity": "major", "title": "Root cause of prior MCP client registration churn never diagnosed", "resolution": "adopted-as-standing-rule (D10d checkpoint gating)" },
+    { "dimension": "Operational Concerns", "severity": "major", "title": "No checkpoint/rollback plan for editor install / project creation / MCP registration", "resolution": "adopted-as-standing-rule (D10d)" },
+    { "dimension": "Data Integrity", "severity": "major", "title": "No commit discipline around automated edits specifically", "resolution": "adopted-as-standing-rule (D10e)" },
+    { "dimension": "Dependency Risks", "severity": "major", "title": "No confirmation the pinned CoplayDev tag supports 6.3 LTS", "resolution": "adopted-as-standing-rule (D10f)" },
+    { "dimension": "Dependency Risks", "severity": "minor", "title": "Placeholder plane visual is not a drop-in swap for the samples version later", "resolution": "adopted-as-standing-rule (D10h)" },
+    { "dimension": "Security/Data Gaps", "severity": "minor", "title": "No guardrail against accidental real upload with placeholder package name", "resolution": "adopted-as-standing-rule (D10h)" },
+    { "dimension": "Wildcard", "severity": "minor", "title": "Port 8080 conflict seen before could recur", "resolution": "adopted-as-standing-rule (D10g)" }
+  ]
+}

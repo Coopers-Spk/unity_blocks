@@ -1,0 +1,266 @@
+{
+  "specName": "spec-duplo-mr-phase2",
+  "timestamp": "2026-08-15",
+  "status": "completed",
+  "capturedAtCommit": "5247405",
+  "previewUrl": null,
+  "sourceIssue": null,
+  "feedbackRounds": [],
+  "driftLedger": [],
+
+  "coverageMap": {
+    "Scope Boundary": "done",
+    "Physical Constraints": "done",
+    "Data Model": "done",
+    "Serialization": "done",
+    "Authoring UX": "done",
+    "Validation & Order": "done",
+    "Testing & Assemblies": "done"
+  },
+
+  "baseline": {
+    "derivedFrom": "inline pre-analysis (no forked agent; session policy)",
+    "capturedAtCommit": "5247405",
+    "repo": "C:\\dev\\duplo-mr\\My project",
+    "branch": "master",
+    "nature": "greenfield within an existing project; zero coupling between Phase 1 code and pattern concepts",
+    "claims": [
+      {
+        "id": "C1",
+        "area": "Testing & Assemblies",
+        "claim": "No .asmdef or .asmref files exist anywhere under Assets/. All runtime code compiles into the predefined Assembly-CSharp.",
+        "evidence": "find Assets -name '*.asmdef' -o -name '*.asmref' returned empty; Assembly-CSharp.csproj and Assembly-CSharp-Editor.csproj present at project root",
+        "consequence": "Asmdef assemblies cannot reference Assembly-CSharp. EditMode unit tests of the data model are impossible until runtime code moves into an asmdef. Drives D9."
+      },
+      {
+        "id": "C2",
+        "area": "Testing & Assemblies",
+        "claim": "com.unity.test-framework 1.6.0 is installed.",
+        "evidence": "Packages/manifest.json line 13",
+        "consequence": "Test Runner available once C1 is resolved."
+      },
+      {
+        "id": "C3",
+        "area": "Serialization",
+        "claim": "No Newtonsoft JSON package. Only com.unity.modules.jsonserialize (JsonUtility).",
+        "evidence": "Packages/manifest.json — no com.unity.nuget.newtonsoft-json entry; line 30 has modules.jsonserialize",
+        "consequence": "Any JSON path would be constrained (no Dictionary, no polymorphism, no null handling, no top-level arrays). Informed D5."
+      },
+      {
+        "id": "C4",
+        "area": "Data Model",
+        "claim": "Assets/_Project/Data/ and Assets/_Project/Scripts/Editor/ exist and contain no files.",
+        "evidence": "find Assets/_Project -type f (excluding .meta) lists nothing under either directory",
+        "consequence": "Scaffolded in Phase 1, never used. Natural homes for Phase 2 output."
+      },
+      {
+        "id": "C5",
+        "area": "Physical Constraints",
+        "claim": "Physical Duplo constants exist only as prose in CLAUDE.md lines 23-27. No BrickConstants class exists in code.",
+        "evidence": "CLAUDE.md '## Physical units (real Duplo)'; no matching identifiers under Assets/_Project/Scripts",
+        "consequence": "Every conversion is currently a magic number waiting to happen. Drives the BrickConstants deliverable and D13."
+      },
+      {
+        "id": "C6",
+        "area": "Serialization",
+        "claim": ".gitattributes maps *.asset to unityyamlmerge, and Editor asset serialization is Force Text.",
+        "evidence": ".gitattributes at project root; Phase 1 spec task 6 (Editor housekeeping)",
+        "consequence": "ScriptableObject assets are already merge-configured and diffable. Removes the main argument for a JSON source of truth. Supports D5."
+      },
+      {
+        "id": "C7",
+        "area": "Authoring UX",
+        "claim": "UI Toolkit (com.unity.modules.uielements) is available; the project's only existing UI is IMGUI (ARStatusHud.OnGUI).",
+        "evidence": "Packages/manifest.json line 39; Assets/_Project/Scripts/Runtime/ARStatusHud.cs",
+        "consequence": "Editor window technology is a live choice, not a default. Drives D10."
+      },
+      {
+        "id": "C8",
+        "area": "Scope Boundary",
+        "claim": "Phase 1 runtime code has zero references to any pattern, brick, or grid concept.",
+        "evidence": "Full read of TapToPlaceAnchoredCube.cs and ARStatusHud.cs at 5247405",
+        "consequence": "Phase 2 is additive. The only refactor required is the assembly structure itself."
+      },
+      {
+        "id": "C9",
+        "area": "Scope Boundary",
+        "claim": "Phase 1 is verified end-to-end in XR Simulation; device build is blocked with no ETA.",
+        "evidence": "Session verification: HUD read SessionTracking, Planes 2 (subsystem running), Anchors 1 stable across repeated taps, cube anchored at (-2.21, 6.20, -1.08). Phase 1 spec D14 for the device gate.",
+        "consequence": "Phase 2 must be fully desk-verifiable. Drives D1."
+      }
+    ]
+  },
+
+  "qaLog": [
+    {
+      "area": "Scope Boundary",
+      "question": "Given the phone is blocked indefinitely, where should Phase 2's finish line sit?",
+      "options": ["Model + tooling + scene preview", "Model + authoring tooling only", "Model + tests, no GUI yet"],
+      "answer": "Model + tooling + scene preview",
+      "decisionId": "D1"
+    },
+    {
+      "area": "Physical Constraints",
+      "question": "What physical Duplo does this app actually have to describe?",
+      "options": ["Basic rectangular bricks only", "Mixed set with special parts", "Not decided — will buy to suit"],
+      "answer": "Basic rectangular bricks only",
+      "decisionId": "D2"
+    },
+    {
+      "area": "Data Model",
+      "question": "How should a brick's position be represented? (lattice granularity, especially vertical)",
+      "options": ["Integer studs, whole-brick layers", "Integer studs, half-brick layers", "Integer studs, float metres Y", "Float metres throughout"],
+      "answer": "Integer studs, whole-brick layers",
+      "decisionId": "D3",
+      "note": "Pressure-tested the baseplate-local constraint supplied at invocation. World-space was never offered as a serious option — Phase 3 parents everything to one baseplate anchor. The live question was vertical granularity, which 'boxes only' did not settle because Duplo half-height pieces are still boxes."
+    },
+    {
+      "area": "Data Model",
+      "question": "How should brick colour be modelled?",
+      "options": ["Enum + palette asset", "Colour fused into BrickDefinition", "Free Color field"],
+      "answer": "Enum + palette asset",
+      "decisionId": "D4"
+    },
+    {
+      "area": "Serialization",
+      "question": "Should Phase 2 also build a text import/export path?",
+      "options": ["ScriptableObject only", "Add JSON export only", "Full JSON import + export"],
+      "answer": "ScriptableObject only",
+      "decisionId": "D5",
+      "note": "SO-vs-JSON was not asked — the guide already specifies ScriptableObjects and C6 settles it. Only the import/export surface was genuinely open, and it carried the phase's only security consequence."
+    },
+    {
+      "area": "Authoring UX",
+      "question": "How do you actually author a pattern?",
+      "options": ["Per-layer 2D grid painter", "Scene authoring + bake step", "Inspector list only"],
+      "answer": "Per-layer 2D grid painter",
+      "decisionId": "D6"
+    },
+    {
+      "area": "Validation & Order",
+      "question": "How is the build sequence determined?",
+      "options": ["Authored order, validated", "Auto-derived bottom-up", "Authored order, unvalidated"],
+      "answer": "Authored order, validated",
+      "decisionId": "D7"
+    },
+    {
+      "area": "Validation & Order",
+      "question": "How hard should validation push back while authoring?",
+      "options": ["Tiered — refuse impossible, warn on fixable", "Never refuse, always warn", "Refuse anything invalid"],
+      "answer": "Tiered — refuse impossible, warn on fixable",
+      "decisionId": "D8"
+    },
+    {
+      "area": "Testing & Assemblies",
+      "question": "How far should the assembly-definition refactor go?",
+      "options": ["Move everything into asmdefs now", "Phase 2 code only", "No asmdefs, no unit tests"],
+      "answer": "Move everything into asmdefs now",
+      "decisionId": "D9"
+    },
+    {
+      "area": "Data Model",
+      "question": "[RED TEAM] Baseplate origin corner, axis direction, and rotation pivot are unpinned; Phase 3 calibration depends on all three.",
+      "options": ["Min-corner origin, footprint anchored min-corner", "Centre origin", "Min-corner origin, centre-anchored rotation"],
+      "answer": "Min-corner origin, footprint anchored min-corner",
+      "decisionId": "D15"
+    },
+    {
+      "area": "Data Model",
+      "question": "[RED TEAM] Editing or deleting a BrickDefinition silently invalidates patterns referencing it.",
+      "options": ["Single source + project-wide revalidation test", "Cache footprint in each placement", "Lock definitions once referenced"],
+      "answer": "Single source + project-wide revalidation test",
+      "decisionId": "D16"
+    },
+    {
+      "area": "Validation & Order",
+      "question": "[RED TEAM] Nothing distinguishes a saved work-in-progress pattern from an actually buildable one.",
+      "options": ["Two validation levels + Draft/Ready status", "Two levels, no status flag", "Advisory only — runtime trusts the pattern"],
+      "answer": "Two validation levels + Draft/Ready status",
+      "decisionId": "D17"
+    }
+  ],
+
+  "redTeamStatus": "completed",
+  "redTeamNote": "Run inline rather than via a forked Explore agent, per this session's operating rules (no subagents unless the user asks). Seven taxonomy dimensions plus a wildcard sweep; findings already answered by the Decisions Log were discarded before presentation.",
+  "redTeamFindings": [
+    {
+      "dimension": "wildcard",
+      "severity": "major",
+      "title": "Baseplate origin, axes and rotation pivot unpinned",
+      "description": "Nothing specified which corner is stud (0,0), which way +X/+Z run, or what a brick rotates about. Phase 3's two-tap calibration will hard-code an assumption about each; a mismatch renders every pattern mirrored or rotated 90 degrees on the physical table.",
+      "evidence": "D3 fixed the lattice granularity but not its orientation; guide Section 12 states the Phase 1 raycast pattern becomes two-point baseplate calibration in Phase 3.",
+      "resolution": "resolved",
+      "decisionId": "D15"
+    },
+    {
+      "dimension": "data_integrity",
+      "severity": "major",
+      "title": "BrickDefinition mutation silently invalidates existing patterns",
+      "description": "Editing a definition (2x4 to 2x6) makes every pattern referencing it geometrically wrong, with no revalidation trigger.",
+      "evidence": "D4 made colour orthogonal to shape, leaving BrickDefinition as a shared mutable asset referenced by every placement.",
+      "resolution": "resolved",
+      "decisionId": "D16"
+    },
+    {
+      "dimension": "failure_modes",
+      "severity": "major",
+      "title": "Deleted BrickDefinition leaves null references in placements",
+      "description": "A placement whose definition asset was deleted holds null; the validator and grid painter must report rather than throw.",
+      "evidence": "Same root as the previous finding; merged into one question.",
+      "resolution": "resolved",
+      "decisionId": "D16"
+    },
+    {
+      "dimension": "contradictory_decisions",
+      "severity": "major",
+      "title": "No gate between 'saved with warnings' and 'buildable'",
+      "description": "D8 permits saving past support and order warnings, but Phase 3 would load such a pattern and instruct a person to place a brick in mid-air. The project-wide test from D16 also needs to know which standard to hold each pattern to.",
+      "evidence": "Direct conflict between D7/D8 (authoring tolerance) and the Phase 3 consumption implied by guide Section 12.",
+      "resolution": "resolved",
+      "decisionId": "D17"
+    },
+    {
+      "dimension": "operational",
+      "severity": "major",
+      "title": "No Undo integration or asset dirtying in the authoring window",
+      "description": "An EditorWindow mutating a ScriptableObject without Undo.RecordObject and EditorUtility.SetDirty loses work silently and may not persist edits at all.",
+      "evidence": "D6 selected a custom EditorWindow as the primary authoring surface.",
+      "resolution": "asserted",
+      "decisionId": "D18"
+    },
+    {
+      "dimension": "scaling_cliffs",
+      "severity": "minor",
+      "title": "O(n^2) validation on the IMGUI repaint path",
+      "description": "IMGUI repaints continuously; recomputing overlap validation per repaint would make the window sluggish for no benefit.",
+      "evidence": "D6 plus D10 (IMGUI) plus D8 (live warnings panel).",
+      "resolution": "asserted",
+      "decisionId": "D19"
+    },
+    {
+      "dimension": "data_integrity",
+      "severity": "minor",
+      "title": "No schema version on PatternAsset",
+      "description": "Adding ScriptableObject fields is safe, but a later semantic change (such as the half-layer migration D3 contemplates) would strand existing assets with no way to detect their authored version.",
+      "evidence": "D3 explicitly defers half-height support and names the migration.",
+      "resolution": "asserted",
+      "decisionId": "D20"
+    },
+    {
+      "dimension": "wildcard",
+      "severity": "minor",
+      "title": "Stud-to-metre conversion will be written twice and drift",
+      "description": "The Phase 2 preview and Phase 3's AR renderer both need the conversion; two implementations would drift, surfacing as a small constant offset in AR that is hard to attribute.",
+      "evidence": "D1 added a non-AR preview while Phase 3 remains a separate future consumer.",
+      "resolution": "asserted",
+      "decisionId": "D21"
+    }
+  ],
+
+  "securityHardBlocks": [],
+  "securityNotes": [
+    "No hard blocks. Local editor tooling, no network, no PII, no credentials, and no deserialization of external input by D5.",
+    "Low severity: route pattern asset creation through AssetDatabase.GenerateUniqueAssetPath and sanitise path separators so a user-supplied name containing '../' cannot escape the intended folder.",
+    "Deferred: if pattern import is ever added (out of scope per D5), imported patterns become untrusted input; Newtonsoft TypeNameHandling must not be enabled if it is ever introduced."
+  ]
+}
