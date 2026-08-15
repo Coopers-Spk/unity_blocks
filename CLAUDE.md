@@ -72,6 +72,24 @@ Always work in metres in Unity. Never hard-code centimetres.
   LEqual). Real occlusion needs the ARCore Depth API — deferred past Phase 1.
 - Multiple stacked horizontal planes are normal: a tabletop/shelf registers as its own
   trackable floating above the floor plane, at that surface's real height.
+- **`Call to StopSubsystems without an initialized manager` in a NON-AR scene is expected
+  and harmless.** D20 enabled XR auto-init for Standalone so XR Simulation works, so XR
+  starts up in every scene, finds no AR rig in scenes like PatternPreview.unity, and
+  complains on the way out via `XRManagerSettings.OnDisable`. It is not related to
+  whatever else you were debugging in that scene.
+
+## Editor tooling gotchas (each cost real time once)
+- **MaterialPropertyBlock is never serialised.** It is runtime-only renderer state, so
+  edit-time tinting looks perfect and then vanishes the instant the scene reloads —
+  entering Play mode being the usual trigger. Anything whose colour must persist needs a
+  shared Material asset. See `DuploMR/Create Brick Materials`.
+- **Load assets AFTER `EditorSceneManager.NewScene`, never before.** Switching scenes
+  unloads unused assets, and a ScriptableObject referenced only by a local variable
+  counts as unused. It gets destroyed, leaving a fake-null reference that still passes a
+  null guard taken before the switch, so the failure appears far from its cause.
+- **Camera near clip defaults to 0.3 m.** A Duplo build is ~0.13 m across, so the default
+  near plane sits beyond the entire model and renders an empty view. Any close-up camera
+  in this project needs it set to ~0.01.
 
 ## Known follow-ups (do not forget)
 - The plane-detection visual (ARPlaneManager's Plane Prefab) is currently an MCP-built
