@@ -37,6 +37,16 @@ Always work in metres in Unity. Never hard-code centimetres.
 - After any scene or script change, read the Unity console and report errors before
   claiming success.
 - Do not install or upgrade packages without asking first.
+- NEVER call execute_code (or anything else that triggers script recompilation) while
+  Play mode is active. XR Simulation explicitly does not support recompilation while
+  playing — it silently tears down every AR subsystem (session/plane/camera/raycast/
+  anchor) for that play session, producing a wall of "No active XRSubsystem" errors
+  that look like a config problem but aren't. If you need to inspect state during Play
+  mode, use only read-only calls (read_console, resource reads, manage_camera
+  screenshot). Stop and restart Play mode after any code-touching diagnostic step.
+- Play mode does not tick reliably (Time.frameCount barely advances) while the Unity
+  Editor window lacks OS-level focus. This can't be fixed via MCP tool calls — ask the
+  user to click into the Editor window before relying on live Play-mode behavior.
 
 ## Known follow-ups (do not forget)
 - The plane-detection visual (ARPlaneManager's Plane Prefab) is currently an MCP-built
@@ -49,3 +59,16 @@ Always work in metres in Unity. Never hard-code centimetres.
   PLACEHOLDERS. They must be replaced with real values before any real distribution
   (Play Store upload, signed build shared outside this machine, etc.). Do not let this
   placeholder identity leak into a real release.
+- URP requires an explicit `ARBackgroundRendererFeature` on every UniversalRendererData
+  asset that a camera with ARCameraBackground uses, or the AR camera feed silently never
+  composites (flat color instead) even though ARSession/ARCameraManager/
+  ARCameraBackground all report fully healthy/running. This is NOT mentioned in the
+  original build guide. Already added to both `PC_Renderer.asset` (Editor/Simulation)
+  and `Mobile_Renderer.asset` (Android build) — if either renderer is ever recreated or
+  replaced, redo this step (Window > Graphics/Renderer inspector, or
+  manage_graphics feature_add "ARBackgroundRendererFeature").
+- `XRManagerSettings.automaticLoading` / `.automaticRunning` (the actual "Initialize XR
+  on Startup" behavior) are separate flags from `XRGeneralSettings.InitManagerOnStart`
+  and default to false even when a loader is assigned. Both must be true for AR to
+  auto-start. Already fixed for Standalone and Android build target groups; if XR
+  Plug-in Management settings are ever reset or recreated, re-check both flags.
