@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -76,5 +77,54 @@ public static class PatternGeometry
     public static Quaternion ToQuaternion(Rot90 rotation)
     {
         return Quaternion.Euler(0f, (int)rotation * 90f, 0f);
+    }
+
+    // ---- asset-typed convenience layer ---------------------------------------
+    // Thin wrappers over the primitive overloads above. The maths deliberately lives in
+    // the primitive versions so tests need no ScriptableObject lifecycle.
+
+    public static Vector2Int FootprintAfterRotation(BrickDefinition definition, Rot90 rotation)
+    {
+        if (definition == null) throw new ArgumentNullException(nameof(definition));
+        return FootprintAfterRotation(definition.WidthStuds, definition.DepthStuds, rotation);
+    }
+
+    public static RectInt OccupiedCells(in BrickPlacement placement)
+    {
+        var definition = RequireDefinition(placement);
+        return OccupiedCells(placement.X, placement.Z,
+                             definition.WidthStuds, definition.DepthStuds, placement.Rotation);
+    }
+
+    public static Vector3 MinCornerLocal(in BrickPlacement placement)
+        => MinCornerLocal(placement.X, placement.Z, placement.Layer);
+
+    public static Vector3 MeshCentreLocal(in BrickPlacement placement)
+    {
+        var definition = RequireDefinition(placement);
+        return MeshCentreLocal(placement.X, placement.Z, placement.Layer,
+                               definition.WidthStuds, definition.DepthStuds,
+                               definition.HeightLayers, placement.Rotation);
+    }
+
+    public static Vector3 MeshScale(in BrickPlacement placement)
+    {
+        var definition = RequireDefinition(placement);
+        return MeshScale(definition.WidthStuds, definition.DepthStuds,
+                         definition.HeightLayers, placement.Rotation);
+    }
+
+    /// <summary>Layer index immediately above this placement — where a brick resting on it would sit.</summary>
+    public static int TopLayer(in BrickPlacement placement)
+        => placement.Layer + RequireDefinition(placement).HeightLayers;
+
+    static BrickDefinition RequireDefinition(in BrickPlacement placement)
+    {
+        if (!placement.HasDefinition)
+            throw new InvalidOperationException(
+                "BrickPlacement has no BrickDefinition. Check HasDefinition first — a dangling " +
+                "reference is a validation error to report, not an exception to propagate.");
+
+        return placement.Definition;
     }
 }
