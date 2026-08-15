@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c944b596c40b9474eaa11ed4b618612a, type: 3}
+  m_Name: PAT_SampleStack
+  m_EditorClassIdentifier: DuploMR.Runtime::PatternAsset
+  m_SchemaVersion: 1
+  m_DisplayName: Sample Stack
+  m_BaseplateWidthStuds: 8
+  m_BaseplateDepthStuds: 8
+  m_Status: 0
+  m_Steps:
+  - m_Definition: {fileID: 11400000, guid: b4cf093cbb7aba445b15279765758540, type: 2}
+    m_X: 2
+    m_Z: 2
+    m_Layer: 0
+    m_Rotation: 0
+    m_Colour: 0
+  - m_Definition: {fileID: 11400000, guid: b4cf093cbb7aba445b15279765758540, type: 2}
+    m_X: 4
+    m_Z: 2
+    m_Layer: 0
+    m_Rotation: 0
+    m_Colour: 1
+  - m_Definition: {fileID: 11400000, guid: b4cf093cbb7aba445b15279765758540, type: 2}
+    m_X: 2
+    m_Z: 2
+    m_Layer: 1
+    m_Rotation: 1
+    m_Colour: 2
+  - m_Definition: {fileID: 11400000, guid: b4cf093cbb7aba445b15279765758540, type: 2}
+    m_X: 2
+    m_Z: 4
+    m_Layer: 1
+    m_Rotation: 1
+    m_Colour: 3
+  - m_Definition: {fileID: 11400000, guid: eb1d9417a6e4dc44eb6177ffd9a64c4e, type: 2}
+    m_X: 3
+    m_Z: 3
+    m_Layer: 2
+    m_Rotation: 0
+    m_Colour: 4

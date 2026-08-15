@@ -111,3 +111,7 @@ InitTestScene*.unity*
 *.keystore
 *.jks
 *.pfx
+
+# Editor screenshots (generated, not project data)
+Assets/Screenshots/
+Assets/Screenshots.meta
