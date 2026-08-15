@@ -563,6 +563,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ARStatusHud
   m_PlaneManager: {fileID: 1784201254}
   m_AnchorManager: {fileID: 1784201252}
+  m_Placer: {fileID: 1784201258}
 --- !u!114 &1784201258
 MonoBehaviour:
   m_ObjectHideFlags: 0
