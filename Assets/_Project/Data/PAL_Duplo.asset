@@ -16,18 +16,24 @@ MonoBehaviour:
   - Colour: 0
     DisplayColour: {r: 0.78, g: 0.12, b: 0.13, a: 1}
     DisplayName: Red
+    BrickMaterial: {fileID: 2100000, guid: 06f6c4f1924c3f8408161c812a78332a, type: 2}
   - Colour: 1
     DisplayColour: {r: 0, g: 0.33, b: 0.65, a: 1}
     DisplayName: Blue
+    BrickMaterial: {fileID: 2100000, guid: ac3dd962c73c6a24589eaa4ae37532ed, type: 2}
   - Colour: 2
     DisplayColour: {r: 0.98, g: 0.78, b: 0.06, a: 1}
     DisplayName: Yellow
+    BrickMaterial: {fileID: 2100000, guid: d9bcbca83e8ccdc458bc93b48e1a9b45, type: 2}
   - Colour: 3
     DisplayColour: {r: 0.13, g: 0.55, b: 0.24, a: 1}
     DisplayName: Green
+    BrickMaterial: {fileID: 2100000, guid: ff06b002e779fb54c995b860a0cb1763, type: 2}
   - Colour: 4
     DisplayColour: {r: 0.95, g: 0.95, b: 0.93, a: 1}
     DisplayName: White
+    BrickMaterial: {fileID: 2100000, guid: 45dcd042ec47c7f43bac268c82b20ad3, type: 2}
   - Colour: 5
     DisplayColour: {r: 0.1, g: 0.1, b: 0.11, a: 1}
     DisplayName: Black
+    BrickMaterial: {fileID: 2100000, guid: 37112c34bd8f4914fa27e4f65d608623, type: 2}

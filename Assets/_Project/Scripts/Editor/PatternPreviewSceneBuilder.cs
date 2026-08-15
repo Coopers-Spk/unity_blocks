@@ -38,8 +38,15 @@ public static class PatternPreviewSceneBuilder
         // Assign through the component's own API. A SerializedObject write against a
         // component added in this same frame does not reliably persist, which silently
         // produced an empty preview the first time this ran.
-        preview.Configure(pattern, palette);
+        var baseplateMaterial = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/_Project/Art/Materials/M_Baseplate.mat");
+
+        preview.Configure(pattern, palette, baseplateMaterial);
         EditorUtility.SetDirty(preview);
+
+        if (!palette.HasCompleteMaterials)
+            Debug.LogWarning("[DuploMR] Palette has no materials — preview colours will not " +
+                             "survive Play mode. Run 'DuploMR/Create Brick Materials'.");
 
         if (preview.Pattern == null || preview.Palette == null)
         {

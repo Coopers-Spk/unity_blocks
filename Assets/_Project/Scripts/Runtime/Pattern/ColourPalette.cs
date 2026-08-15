@@ -35,6 +35,14 @@ public class ColourPalette : ScriptableObject
         public BrickColour Colour;
         public Color DisplayColour;
         public string DisplayName;
+
+        /// <summary>
+        /// Shared material for this colour. Required for the colour to survive a scene
+        /// reload — a MaterialPropertyBlock is runtime-only renderer state and is never
+        /// serialised, so edit-time tinting silently disappears on entering Play mode.
+        /// Populated by "DuploMR/Create Brick Materials".
+        /// </summary>
+        public Material BrickMaterial;
     }
 
     [SerializeField] Entry[] m_Entries = DefaultEntries();
@@ -60,6 +68,25 @@ public class ColourPalette : ScriptableObject
     /// <summary>Display colour, falling back to magenta so a missing entry is obvious on screen.</summary>
     public Color DisplayColourOf(BrickColour colour)
         => TryGet(colour, out var entry) ? entry.DisplayColour : Color.magenta;
+
+    /// <summary>
+    /// Shared material for a colour, or null if none has been generated yet.
+    /// Callers should fall back to per-renderer tinting when this returns null.
+    /// </summary>
+    public Material MaterialOf(BrickColour colour)
+        => TryGet(colour, out var entry) ? entry.BrickMaterial : null;
+
+    /// <summary>True when every colour has a material — i.e. previews will survive Play mode.</summary>
+    public bool HasCompleteMaterials
+    {
+        get
+        {
+            foreach (BrickColour colour in Enum.GetValues(typeof(BrickColour)))
+                if (MaterialOf(colour) == null) return false;
+
+            return true;
+        }
+    }
 
     /// <summary>Display name, falling back to the enum name.</summary>
     public string DisplayNameOf(BrickColour colour)
