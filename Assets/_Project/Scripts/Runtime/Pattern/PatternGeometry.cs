@@ -79,6 +79,37 @@ public static class PatternGeometry
         return Quaternion.Euler(0f, (int)rotation * 90f, 0f);
     }
 
+    // ---- inverse: pointing at the baseplate -----------------------------------
+
+    /// <summary>
+    /// Baseplate-local position to the stud cell containing it. The inverse of
+    /// <see cref="MinCornerLocal"/>, used to turn an AR raycast hit into a grid cell.
+    ///
+    /// Floor, not round: a point anywhere inside a stud's square belongs to that stud.
+    /// Rounding would snap to the nearest stud CENTRE and put half of every cell in the
+    /// wrong bucket.
+    /// </summary>
+    public static Vector2Int LocalToCell(Vector3 localPosition)
+        => new Vector2Int(Mathf.FloorToInt(localPosition.x / BrickConstants.StudPitchMetres),
+                          Mathf.FloorToInt(localPosition.z / BrickConstants.StudPitchMetres));
+
+    /// <summary>
+    /// Layer containing a baseplate-local height. Floors for the same reason as
+    /// <see cref="LocalToCell"/>.
+    /// </summary>
+    public static int LocalToLayer(float localY)
+        => Mathf.FloorToInt(localY / BrickConstants.LayerPitchMetres);
+
+    /// <summary>
+    /// Adjusts a cell so a brick placed there sits fully on the plate. Without this,
+    /// tapping near an edge with a 2x4 selected would always be refused rather than
+    /// placing the brick just inside the boundary, which is the obvious intent.
+    /// </summary>
+    public static Vector2Int ClampCellForFootprint(Vector2Int cell, Vector2Int footprint,
+                                                   int plateWidthStuds, int plateDepthStuds)
+        => new Vector2Int(Mathf.Clamp(cell.x, 0, Mathf.Max(0, plateWidthStuds - footprint.x)),
+                          Mathf.Clamp(cell.y, 0, Mathf.Max(0, plateDepthStuds - footprint.y)));
+
     // ---- asset-typed convenience layer ---------------------------------------
     // Thin wrappers over the primitive overloads above. The maths deliberately lives in
     // the primitive versions so tests need no ScriptableObject lifecycle.

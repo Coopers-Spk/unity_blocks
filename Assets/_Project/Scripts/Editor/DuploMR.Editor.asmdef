@@ -2,7 +2,9 @@
     "name": "DuploMR.Editor",
     "rootNamespace": "",
     "references": [
-        "DuploMR.Runtime"
+        "DuploMR.Runtime",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.CoreUtils"
     ],
     "includePlatforms": [
         "Editor"
