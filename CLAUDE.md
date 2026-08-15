@@ -48,6 +48,31 @@ Always work in metres in Unity. Never hard-code centimetres.
   Editor window lacks OS-level focus. This can't be fixed via MCP tool calls — ask the
   user to click into the Editor window before relying on live Play-mode behavior.
 
+## XR Simulation testing notes
+- Navigation uses the Scene-view fly-camera scheme: **hold right mouse button** to look,
+  and WASD only moves *while right mouse is held*. Shift boosts speed. Right-drag alone
+  rotates but does not move. Tell the user this explicitly — "WASD + right-mouse-look"
+  reads as two independent controls and it is not.
+- Input: `EnhancedTouch.Touch.onFingerDown` fires ONLY for a real Touchscreen device.
+  The desktop Editor has none, so any touch-only input path is dead code in simulation.
+  TapToPlaceAnchoredCube therefore carries a `#if UNITY_EDITOR` mouse left-click path
+  into the same TryPlace() method. Do not "clean this up" — it is what makes the tap
+  testable before a device build. Note `TouchSimulation.Enable()` is NOT a safe
+  substitute here: it disables the Mouse device, which breaks the sim fly-camera.
+
+## Expected AR behaviour that looks like a bug (do not chase these)
+- **Planes extend under/through furniture.** AR planes are grown as convex-ish boundary
+  polygons; neither ARCore nor XR Simulation carves holes around objects sitting on a
+  surface. A floor plane spreading beneath a table is correct, on device as in sim.
+- **Plane visuals draw ON TOP of objects in the camera image.** The camera feed (real or
+  simulated) is composited by ARBackgroundRendererFeature as a depth-less full-screen
+  texture, so nothing *in the image* can occlude scene geometry drawn afterwards. The
+  plane quad painting over the table is by construction, not a ZTest/ZWrite bug
+  (M_PlaneVisual is a normal URP Unlit transparent, queue 3000, ZWrite off, ZTest
+  LEqual). Real occlusion needs the ARCore Depth API — deferred past Phase 1.
+- Multiple stacked horizontal planes are normal: a tabletop/shelf registers as its own
+  trackable floating above the floor plane, at that surface's real height.
+
 ## Known follow-ups (do not forget)
 - The plane-detection visual (ARPlaneManager's Plane Prefab) is currently an MCP-built
   placeholder: a Plane primitive + semi-transparent unlit URP material. It is NOT the
