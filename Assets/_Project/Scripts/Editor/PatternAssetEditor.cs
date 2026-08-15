@@ -16,6 +16,11 @@ public class PatternAssetEditor : Editor
         var pattern = (PatternAsset)target;
 
         EditorGUILayout.Space();
+
+        if (GUILayout.Button("Open in Pattern Editor", GUILayout.Height(26)))
+            PatternEditorWindow.Open(pattern);
+
+        EditorGUILayout.Space();
         EditorGUILayout.LabelField("Validation", EditorStyles.boldLabel);
 
         var authoring = PatternValidator.Validate(pattern, ValidationLevel.Authoring);
