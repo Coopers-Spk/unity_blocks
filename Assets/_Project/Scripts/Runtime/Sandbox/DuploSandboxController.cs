@@ -7,6 +7,17 @@ using UnityEngine.XR.ARSubsystems;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 /// <summary>
+/// What a tap on the model does. Build and Delete must be separate modes rather than one
+/// gesture: a brick hides the baseplate beneath it, so if tapping a brick deleted it there
+/// would be no way left to stack on top of that brick at all.
+/// </summary>
+public enum SandboxMode
+{
+    Build,
+    Delete
+}
+
+/// <summary>
 /// AR Duplo sandbox. First tap anchors a baseplate to a detected horizontal surface;
 /// after that, taps add bricks to it and tapping an existing brick removes it.
 ///
@@ -38,7 +49,9 @@ public class DuploSandboxController : MonoBehaviour
     int m_ShapeIndex;
     int m_ColourIndex;
     Rot90 m_Rotation = Rot90.Deg0;
+    SandboxMode m_Mode = SandboxMode.Build;
 
+    public SandboxMode Mode => m_Mode;
     public bool IsPlaced => m_Model != null;
     public string LastResult { get; private set; } = "tap a surface to place the baseplate";
     public int BrickCount => m_Model != null ? m_Model.BrickCount : 0;
@@ -92,6 +105,7 @@ public class DuploSandboxController : MonoBehaviour
         if (keyboard.tabKey.wasPressedThisFrame) CycleShape();
         if (keyboard.cKey.wasPressedThisFrame) CycleColour();
         if (keyboard.zKey.wasPressedThisFrame) UndoLast();
+        if (keyboard.xKey.wasPressedThisFrame) ToggleMode();
     }
 #endif
 
@@ -120,6 +134,14 @@ public class DuploSandboxController : MonoBehaviour
     {
         m_Rotation = (Rot90)(((int)m_Rotation + 1) % 4);
         Report($"rotation {m_Rotation}");
+    }
+
+    public void ToggleMode()
+    {
+        m_Mode = m_Mode == SandboxMode.Build ? SandboxMode.Delete : SandboxMode.Build;
+        Report(m_Mode == SandboxMode.Build
+            ? "build mode — tap to place, tap a brick to stack on it"
+            : "delete mode — tap a brick to remove it");
     }
 
     public void UndoLast()
@@ -224,10 +246,11 @@ public class DuploSandboxController : MonoBehaviour
             return;
         }
 
-        // Tapping an existing brick removes it; tapping the plate adds one.
-        if (m_Model.TryRemoveByView(hit.collider.gameObject))
+        if (m_Mode == SandboxMode.Delete)
         {
-            Report($"removed brick ({m_Model.BrickCount} left)");
+            Report(m_Model.TryRemoveByView(hit.collider.gameObject)
+                ? $"removed brick ({m_Model.BrickCount} left)"
+                : "tap a brick to delete it");
             return;
         }
 
@@ -238,14 +261,19 @@ public class DuploSandboxController : MonoBehaviour
             return;
         }
 
-        if (!m_Model.TryResolveTarget(hit.point, shape, m_Rotation, 0, out var placement))
+        // Sample slightly INSIDE the surface that was hit. On a top face this changes
+        // nothing; on a side face it pulls the sample into the brick's own column, so
+        // clicking the side of a brick stacks on that brick rather than placing beside it.
+        var samplePoint = hit.point - hit.normal * (BrickConstants.StudPitchMetres * 0.25f);
+
+        if (!m_Model.TryResolveTarget(samplePoint, shape, m_Rotation, 0, out var placement))
         {
             Report("could not resolve a grid cell");
             return;
         }
 
-        // Stack onto whatever is already there, so repeated taps build upward instead of
-        // being refused as overlaps.
+        // Stack onto whatever already occupies the footprint, so tapping an existing
+        // brick builds upward instead of being refused as an overlap.
         var footprint = PatternGeometry.FootprintAfterRotation(shape, m_Rotation);
         var layer = m_Model.TopLayerAt(new Vector2Int(placement.X, placement.Z), footprint);
 

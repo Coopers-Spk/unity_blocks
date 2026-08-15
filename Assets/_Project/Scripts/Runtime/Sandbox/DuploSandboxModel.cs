@@ -191,22 +191,6 @@ public class DuploSandboxModel : MonoBehaviour
     /// chosen up front.
     /// </summary>
     public int TopLayerAt(Vector2Int cell, Vector2Int footprint)
-    {
-        var target = new RectInt(cell.x, cell.y, footprint.x, footprint.y);
-        var top = 0;
-
-        for (var i = 0; i < m_Placements.Count; i++)
-        {
-            var cells = PatternGeometry.OccupiedCells(m_Placements[i]);
-
-            var overlaps = cells.xMin < target.xMax && target.xMin < cells.xMax &&
-                           cells.yMin < target.yMax && target.yMin < cells.yMax;
-
-            if (!overlaps) continue;
-
-            top = Mathf.Max(top, PatternGeometry.TopLayer(m_Placements[i]));
-        }
-
-        return top;
-    }
+        => PatternGeometry.TopLayerCovering(m_Placements,
+                                            new RectInt(cell.x, cell.y, footprint.x, footprint.y));
 }

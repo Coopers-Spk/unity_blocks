@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -109,6 +110,38 @@ public static class PatternGeometry
                                                    int plateWidthStuds, int plateDepthStuds)
         => new Vector2Int(Mathf.Clamp(cell.x, 0, Mathf.Max(0, plateWidthStuds - footprint.x)),
                           Mathf.Clamp(cell.y, 0, Mathf.Max(0, plateDepthStuds - footprint.y)));
+
+    /// <summary>
+    /// The layer a new brick with this footprint would rest on, given what is already
+    /// placed: the highest top face among bricks whose footprint it overlaps, or 0 for
+    /// clear ground.
+    ///
+    /// Takes the MAXIMUM across every overlapping brick, not the first found — a wide
+    /// brick spanning a tall stack and a short one must sit on top of the tall one, or it
+    /// would intersect it.
+    /// </summary>
+    public static int TopLayerCovering(IReadOnlyList<BrickPlacement> placements, RectInt target)
+    {
+        var top = 0;
+        if (placements == null) return top;
+
+        for (var i = 0; i < placements.Count; i++)
+        {
+            var placement = placements[i];
+            if (!placement.HasDefinition) continue;
+
+            var cells = OccupiedCells(placement);
+
+            var overlaps = cells.xMin < target.xMax && target.xMin < cells.xMax &&
+                           cells.yMin < target.yMax && target.yMin < cells.yMax;
+
+            if (!overlaps) continue;
+
+            top = Mathf.Max(top, TopLayer(placement));
+        }
+
+        return top;
+    }
 
     // ---- asset-typed convenience layer ---------------------------------------
     // Thin wrappers over the primitive overloads above. The maths deliberately lives in
