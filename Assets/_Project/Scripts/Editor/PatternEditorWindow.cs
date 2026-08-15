@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
@@ -29,6 +30,9 @@ public class PatternEditorWindow : EditorWindow
     Rot90 m_Rotation = Rot90.Deg0;
     int m_Layer;
     bool m_ShowLayerBelow = true;
+
+    // Serialized so the preference survives domain reloads and window docking.
+    [SerializeField] bool m_LivePreview = true;
 
     Vector2 m_StepScroll;
 
@@ -86,6 +90,11 @@ public class PatternEditorWindow : EditorWindow
     void OnUndoRedo()
     {
         m_ValidationDirty = true;
+
+        // Without this the 3D preview silently desyncs from the asset after a Ctrl+Z,
+        // which is worse than having no preview at all.
+        SyncPreview();
+
         Repaint();
     }
 
@@ -206,6 +215,9 @@ public class PatternEditorWindow : EditorWindow
             EditorGUILayout.LabelField("click place · alt/right erase", EditorStyles.miniLabel);
 
             EditorGUILayout.Space();
+            DrawPreviewControls();
+
+            EditorGUILayout.Space();
             DrawStepList();
         }
     }
@@ -223,6 +235,90 @@ public class PatternEditorWindow : EditorWindow
             if (GUILayout.Toggle(selected, label, EditorStyles.miniButton) && !selected)
                 m_Colour = colour;
         }
+    }
+
+    void DrawPreviewControls()
+    {
+        EditorGUILayout.LabelField("3D Preview", EditorStyles.boldLabel);
+
+        m_LivePreview = EditorGUILayout.ToggleLeft("Live rebuild", m_LivePreview);
+
+        var preview = FindPreview();
+
+        if (preview != null)
+        {
+            EditorGUILayout.LabelField($"linked: {preview.name}", EditorStyles.miniLabel);
+
+            if (GUILayout.Button("Rebuild Now", EditorStyles.miniButton))
+                SyncPreview(force: true);
+
+            if (GUILayout.Button("Frame in Scene", EditorStyles.miniButton))
+            {
+                Selection.activeGameObject = preview.gameObject;
+                SceneView.FrameLastActiveSceneView();
+            }
+
+            return;
+        }
+
+        EditorGUILayout.LabelField("no preview in open scene", EditorStyles.miniLabel);
+
+        if (!GUILayout.Button("Open Preview Scene", EditorStyles.miniButton)) return;
+
+        const string scenePath = "Assets/_Project/Scenes/PatternPreview.unity";
+
+        if (System.IO.File.Exists(scenePath))
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                SyncPreview(force: true);
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[DuploMR] No preview scene yet. Run 'DuploMR/Create Preview Scene'.");
+        }
+    }
+
+    /// <summary>
+    /// Finds a PatternPreview in any loaded scene. Prefers one already pointed at the
+    /// pattern being edited, so several previews can coexist without fighting.
+    /// </summary>
+    PatternPreview FindPreview()
+    {
+        var previews = Object.FindObjectsByType<PatternPreview>(FindObjectsSortMode.None);
+        if (previews.Length == 0) return null;
+
+        foreach (var preview in previews)
+            if (preview.Pattern == m_Pattern) return preview;
+
+        return previews[0];
+    }
+
+    /// <summary>
+    /// Rebuilds the linked 3D preview. Called after every mutation so painting in 2D
+    /// updates the model beside it — the whole point of the birds-eye view is that the
+    /// 3D result is visible at the same time.
+    /// </summary>
+    void SyncPreview(bool force = false)
+    {
+        if (!m_LivePreview && !force) return;
+        if (m_Pattern == null) return;
+
+        var preview = FindPreview();
+        if (preview == null) return;
+
+        // Repoint the preview if it was showing a different pattern. This IS a persistent
+        // change to the component, so it gets dirtied; the generated geometry below is
+        // regenerable and deliberately is not.
+        if (preview.Pattern != m_Pattern)
+        {
+            preview.Configure(m_Pattern, preview.Palette);
+            EditorUtility.SetDirty(preview);
+        }
+
+        preview.Rebuild();
     }
 
     void DrawStepList()
@@ -419,6 +515,8 @@ public class PatternEditorWindow : EditorWindow
 
         // D17: an edit that breaks Runtime validity must not leave the Ready flag lying.
         PatternStatusGate.DemoteIfInvalid(m_Pattern, out _);
+
+        SyncPreview();
     }
 
     // ---- validation -----------------------------------------------------------
